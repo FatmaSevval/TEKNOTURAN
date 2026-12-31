@@ -108,10 +108,43 @@ dialog{max-height:85vh;overflow:auto}
 .bolge-legendi{display:flex;justify-content:center;gap:12px;margin:12px 0;flex-wrap:wrap}
 .bolge-legendi span{display:flex;align-items:center;gap:6px}
 .bolge-legendi i{width:12px;height:12px;border-radius:50%;display:inline-block}
-.deprem-btn{margin-top:8px;width:100%;background:linear-gradient(120deg,#a81c3a,#d6204e);border-color:#ff4d6d66}
-.deprem-lejant{background:#0b1247e6;border:1px solid var(--cizgi);border-radius:10px;padding:10px 12px;color:var(--yazi);font:12px/1.6 Jost,sans-serif;backdrop-filter:blur(8px)}
-.deprem-lejant b{display:block;margin-bottom:4px;color:var(--mavi)}
-.deprem-lejant i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;border:1px solid #ffffff55;vertical-align:middle}
+#guvenli.aktif{max-width:1300px}
+.harita-baslik{font-size:clamp(1.8rem,3.5vw,2.6rem)}
+.bolge-legendi{justify-content:flex-start;gap:24px;padding:14px 20px;border:1px solid var(--cizgi);border-radius:12px;background:#0d164acc}
+.bolge aside{max-height:640px}
+.bolge aside h3{font-size:1.2rem}
+.harita-sar{position:relative;min-width:0}
+.harita-sar #harita{height:640px;background:#0a1d3a}
+.harita-kutu{position:absolute;z-index:1000}
+#dunya{left:12px;top:12px;padding:8px 14px}
+#haritaGunluk{right:12px;bottom:26px;margin:0;max-width:min(360px,80%);padding:10px 14px;border-radius:10px;border:1px solid var(--cizgi);background:#060b2be6;color:var(--yazi);font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none}
+.anahtar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0}
+.anahtar input{width:22px;height:22px;margin:0}
+@media(max-width:800px){.harita-sar #harita{height:420px}#haritaGunluk{display:none}}
+.ihtiyac-secimler label{cursor:pointer}
+.ihtiyac-secimler label:has(input:checked){border-color:var(--mavi);background:#1546b8}
+.foto-onizleme{object-fit:contain}
+header h1.logo .alt-ad{font-size:.95rem;font-weight:400;letter-spacing:0;color:#9fb0d8;text-shadow:none;border-left:1px solid #ffffff33;padding-left:12px;margin-left:8px}
+nav button,nav button.aktif{border:1px solid #6ec8ff44;border-radius:8px}
+nav button.aktif{border-color:var(--mavi);color:var(--mavi)}
+#guvenli .ust-yazi{margin:0;color:#4fa8ff;font-weight:600}
+#guvenli .harita-baslik{margin-bottom:16px}
+.harita-sar #harita{background:#0a2038;border-color:#4f8cff55}
+.harita-sar #harita:after{content:"";position:absolute;inset:0;z-index:450;pointer-events:none;background:linear-gradient(#5ab4ff1f 1px,transparent 1px) 0 0/100% 48px,linear-gradient(90deg,#5ab4ff1f 1px,transparent 1px) 0 0/48px 100%}
+.cam{background:#08142fdd;border:1px solid #4f8cff55;border-radius:8px;padding:8px 12px;font-size:.85rem;color:var(--yazi)}
+#dunya{top:64px}
+#koordKutu{left:12px;top:12px;font-family:ui-monospace,monospace}
+.entegre{right:12px;top:12px;background:#0b5f4be6;border-color:#3ee6a8}
+#sokak{right:10px;top:calc(35% + 90px)}
+.harita-sar .leaflet-top.leaflet-right{top:35%}
+.canli{left:12px;bottom:12px}
+.radar{left:12px;bottom:78px;display:flex;gap:10px}
+.radar i{width:56px;height:56px;border-radius:50%;border:1px solid #3ee6a8;background:conic-gradient(#3ee6a866,transparent 25%),repeating-radial-gradient(transparent 0 8px,#3ee6a855 9px)}
+.radar svg{width:80px}
+#haritaGunluk{padding-top:28px}
+#haritaGunluk:before{content:"● ● ●";position:absolute;top:4px;left:12px;color:#ffb347}
+.parla{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 3px #ffffff88)}
+@media(max-width:800px){.radar,.canli,.entegre{display:none}}
 </style>
 <style id="csiStil">
 .p-ses{text-align:center}
@@ -144,7 +177,7 @@ dialog{max-height:85vh;overflow:auto}
 </head>
 <body>
 <header>
-  <h1 class="logo">◉ YANKI</h1>
+  <h1 class="logo">◉ YANKI <small class="alt-ad">Deprem Destek</small></h1>
   <nav>
     <button data-git="anasayfa" class="aktif">Ana sayfa</button>
     <button data-git="guvenli">Güvenli bölgeler</button>
@@ -162,7 +195,8 @@ dialog{max-height:85vh;overflow:auto}
 </section>
 
 <section id="guvenli">
-  <h2 class="baslik"><small>TOPLANMA ALANLARI</small>Güvenli <em>bölgeler</em></h2>
+  <p class="ust-yazi">GELİŞTİRME REHBERİ</p>
+  <h2 class="harita-baslik">Dünya Haritası Görseli - Küresel Deprem Destek Haritası</h2>
   <p id="ekleBilgi" class="gizli"><b>Bölge eklemek için haritaya tıkla.</b></p>
   <div class="bolge-legendi" aria-label="Bölge güvenlik seviyeleri">
     <span><i style="background:#3ee6a8"></i>Yeşil - güvenli</span>
@@ -171,13 +205,31 @@ dialog{max-height:85vh;overflow:auto}
   </div>
   <div class="bolge">
     <aside class="kart">
+      <h3>Dünya haritası veri katmanları</h3>
+      <label for="koordinat">1. Bölge seçimi ve koordinatlar</label>
+      <input id="koordinat" placeholder="Bölge adı veya 38.74, 41.49">
+      <label for="siddet">2. Sismik hareketlilik seviyesi</label>
+      <select id="siddet"><option value="2.5" selected>2.5 ve üzeri</option><option value="4.5">4.5 ve üzeri</option><option value="significant">Yalnızca önemli depremler</option></select>
+      <label for="donem">3. Küresel deprem verisi dönemi</label>
+      <select id="donem"><option value="day">Son 24 saat</option><option value="week" selected>Son 7 gün</option><option value="month">Son 30 gün</option></select>
+      <label class="anahtar"><span>4. Deprem katmanını göster</span><input id="katmanAc" type="checkbox" checked></label>
+      <p><small>Halkalar depremleri, beyaz çerçeveli noktalar toplanma bölgelerini gösterir.</small></p>
+      <hr>
       <button id="yakin">📍 En yakın bölgeyi bul</button>
-      <button id="depremKatmanBtn" class="deprem-btn" type="button">🗺️ Deprem Bölgelerini Göster</button>
-      <input id="ara" type="search" placeholder="Bölge ara">
+      <input id="ara" type="search" placeholder="Toplanma bölgesi ara">
       <p><b id="adet">0</b> bölge</p>
       <div id="liste"></div>
     </aside>
-    <div id="harita"></div>
+    <div class="harita-sar">
+      <div id="harita"></div>
+      <div id="koordKutu" class="harita-kutu cam">38.74° N, 41.49° E</div>
+      <div class="harita-kutu cam entegre">🌐 Dünya Haritası Entegrasyonu</div>
+      <button type="button" id="sokak" class="harita-kutu cam" title="Sokak haritası katmanı">▤</button>
+      <div class="harita-kutu cam radar" aria-hidden="true"><i></i><svg viewBox="0 0 80 60"><path d="M0 8H60M0 18H45M0 28H70" stroke="#3ee6a8" stroke-width="3"/><path d="M0 55L10 45L18 52L28 34L36 50L48 40L58 53L68 38L80 48" fill="none" stroke="#27c4ff" stroke-width="2"/></svg></div>
+      <div class="harita-kutu cam canli"><b>◎ Küresel Deprem Haritası</b><br><small>Canlı görsel</small></div>
+      <button type="button" id="dunya" class="harita-kutu">🌐 Tüm dünya</button>
+      <pre id="haritaGunluk" class="harita-kutu" aria-live="polite">Deprem verisi yükleniyor...</pre>
+    </div>
   </div>
 </section>
 
@@ -263,7 +315,8 @@ dialog{max-height:85vh;overflow:auto}
 <dialog id="ihtiyacPencere">
   <form id="iForm">
     <h2>İhtiyaç bildir</h2>
-    <b>İhtiyaç türleri</b>
+    <b>İhtiyaç türleri (birden fazla seçebilirsin)</b>
+    <p><small id="secimSayisi" aria-live="polite">0 seçildi</small></p>
     <div class="ihtiyac-secimler">
       <label><input type="checkbox" name="turler" value="Su"> Su</label>
       <label><input type="checkbox" name="turler" value="Gıda"> Gıda</label>
@@ -307,8 +360,9 @@ dialog{max-height:85vh;overflow:auto}
     <input name="sonZaman" type="datetime-local">
     <textarea name="tarif" placeholder="Kıyafet, ayırt edici özellik, sağlık durumu"></textarea>
     <label for="kayipFoto">Kayıp kişiye ait fotoğraf (isteğe bağlı)</label>
-    <input id="kayipFoto" name="fotoDosya" type="file" accept="image/*" capture="environment">
+    <input id="kayipFoto" name="fotoDosya" type="file" accept="image/*">
     <img id="kayipFotoOnizleme" class="foto-onizleme" alt="Seçilen fotoğraf önizlemesi">
+    <button type="button" id="fotoKaldir" hidden>Fotoğrafı kaldır</button>
     <label class="onay"><input type="checkbox" required> <a href="#" data-ac="kvkk">KVKK aydınlatma metnini</a> okudum ve açık rıza veriyorum.</label>
     <button>Bildirimi gönder</button> <button type="button" data-kapat>Kapat</button>
   </form>
@@ -413,80 +467,9 @@ document.querySelectorAll("[data-ac]").forEach(b => b.onclick = e => {
 document.querySelectorAll("[data-kapat]").forEach(b => b.onclick = () => b.closest("dialog").close());
 
 // Harita
-const harita = L.map("harita", {
-  minZoom: 2,
-  maxZoom: 18,
-  worldCopyJump: true
-}).setView([20, 0], 2); // Dünya haritası görünümüyle açılır
-
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  attribution: "© OpenStreetMap",
-  noWrap: false
-}).addTo(harita);
-
-// --- Türkiye Deprem Bölgeleri Katmanı ---
-const depremDereceleri = {
-  "İzmir":1,"Balıkesir":1,"Manisa":1,"Muğla":1,"Aydın":1,"Denizli":1,"Isparta":1,"Uşak":1,
-  "Bursa":1,"Bilecik":1,"Yalova":1,"Sakarya":1,"Düzce":1,"Kocaeli":1,"Kırşehir":1,"Bolu":1,
-  "Karabük":1,"Hatay":1,"Bartın":1,"Çankırı":1,"Tokat":1,"Amasya":1,"Çanakkale":1,"Erzincan":1,
-  "Tunceli":1,"Bingöl":1,"Muş":1,"Hakkari":1,"Osmaniye":1,"Kırıkkale":1,"Siirt":1,
-  "Tekirdağ":2,"İstanbul":2,"Bitlis":2,"Kahramanmaraş":2,"Van":2,"Adıyaman":2,"Şırnak":2,
-  "Zonguldak":2,"Afyonkarahisar":2,"Samsun":2,"Antalya":2,"Erzurum":2,"Kars":2,"Ardahan":2,
-  "Batman":2,"Iğdır":2,"Elazığ":2,"Diyarbakır":2,"Adana":2,"Eskişehir":2,"Malatya":2,
-  "Kütahya":2,"Çorum":2,"Kastamonu":2,"Ağrı":2,"Burdur":2,
-  "Ordu":3,"Giresun":3,"Sivas":3,"Gaziantep":3,"Şanlıurfa":3,"Mardin":3,"Kilis":3,"Yozgat":3,
-  "Kayseri":3,"Nevşehir":3,"Mersin":3,"Ankara":3,"Sinop":3,"Gümüşhane":3,"Bayburt":3,
-  "Trabzon":4,"Rize":4,"Artvin":4,"Kırklareli":4,"Edirne":4,"Konya":4,"Niğde":4,"Aksaray":4,
-  "Karaman":5
-};
-const depremRenk = d => d===1?"#e74c4c":d===2?"#f39c42":d===3?"#f7be6d":d===4?"#f6e05e":"#ffffff";
-
-let depremKatmani = null, depremAcik = false;
-const depremLejant = L.control({ position: "bottomright" });
-depremLejant.onAdd = () => {
-  const div = L.DomUtil.create("div", "deprem-lejant");
-  div.innerHTML =
-    "<b>Deprem Bölgeleri</b>" +
-    "<i style='background:#e74c4c'></i>1. Derece<br>" +
-    "<i style='background:#f39c42'></i>2. Derece<br>" +
-    "<i style='background:#f7be6d'></i>3. Derece<br>" +
-    "<i style='background:#f6e05e'></i>4. Derece<br>" +
-    "<i style='background:#ffffff'></i>5. Derece";
-  return div;
-};
-
-$("depremKatmanBtn").onclick = async () => {
-  if (!depremKatmani) {
-    try {
-      const res = await fetch("https://raw.githubusercontent.com/cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json");
-      const data = await res.json();
-      depremKatmani = L.geoJson(data, {
-        interactive: false,
-        style: f => ({
-          fillColor: depremRenk(depremDereceleri[f.properties.name] || 3),
-          weight: 1,
-          color: "#27c4ff66",
-          fillOpacity: 0.42
-        })
-      });
-    } catch {
-      return bildir("Deprem bölgeleri haritası yüklenemedi.");
-    }
-  }
-  depremAcik = !depremAcik;
-  if (depremAcik) {
-    depremKatmani.addTo(harita).bringToBack();
-    depremLejant.addTo(harita);
-    harita.flyTo([39, 35], 6); // Katman açılınca Türkiye'ye yaklaşır
-    $("depremKatmanBtn").textContent = "🌍 Dünya Görünümüne Dön";
-  } else {
-    harita.removeLayer(depremKatmani);
-    harita.removeControl(depremLejant);
-    harita.flyTo([20, 0], 2); // Kapatınca tekrar Dünya görünümüne döner
-    $("depremKatmanBtn").textContent = "🗺️ Deprem Bölgelerini Göster";
-  }
-};
-
+const harita = L.map("harita", { worldCopyJump: true, minZoom: 2 }).setView([25, 20], 2);
+harita.zoomControl.setPosition("topright");
+const karolar = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" });
 const katman = L.layerGroup().addTo(harita);
 let bolgeler = [], konum = null, benimNokta = null;
 const uzaklik = b => harita.distance(konum, [b.lat, b.lng]);
@@ -509,7 +492,7 @@ function bolgeCiz() {
     const bilgi = seviyeBilgi[seviye];
     const isaret = L.circleMarker([b.lat, b.lng], {
       radius: 10, color: "#fff", weight: 2, fillColor: bilgi.renk, fillOpacity: 0.95
-    }).bindPopup(`${b.ad}<br><b>${bilgi.ad}</b>${b.aciklama ? "<br>" + b.aciklama : ""}`).addTo(katman);
+    }).bindPopup(acilir(b.ad, bilgi.ad, b.aciklama)).addTo(katman);
     const satir = document.createElement("div");
     satir.className = "yer bolge-" + seviye;
     satir.append(oge("b", (konum && i === 0 ? "⭐ En yakın: " : "") + b.ad));
@@ -532,6 +515,83 @@ D.onValue(D.ref(db, "bolgeler"), s => {
   bolgeCiz();
 });
 $("ara").oninput = bolgeCiz;
+
+function acilir(...satirlar) {
+  const kutu = document.createElement("div");
+  satirlar.filter(Boolean).forEach(t => kutu.append(oge("div", t)));
+  return kutu;
+}
+
+// Küresel deprem katmanı (USGS açık verisi)
+const depremKatman = L.layerGroup().addTo(harita);
+let istekNo = 0;
+async function depremYukle() {
+  const no = ++istekNo, gunluk = $("haritaGunluk");
+  gunluk.textContent = "Deprem verisi yükleniyor...";
+  try {
+    const cevap = await fetch(`https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/${$("siddet").value}_${$("donem").value}.geojson`);
+    if (!cevap.ok) throw new Error(cevap.status);
+    const veri = await cevap.json();
+    if (no !== istekNo) return;
+    depremKatman.clearLayers();
+    let enBuyuk = 0;
+    veri.features.forEach(f => {
+      const [lng, lat, derinlik] = f.geometry.coordinates, m = f.properties.mag;
+      enBuyuk = Math.max(enBuyuk, m);
+      const renk = m >= 6 ? "#ff4d6d" : m >= 4.5 ? "#ff8c42" : "#ffd166";
+      L.circleMarker([lat, lng], { radius: Math.max(2, m - 1), color: renk, weight: 1.5, fillColor: renk, fillOpacity: 0.7, className: "parla", bubblingMouseEvents: false })
+        .bindPopup(acilir("Büyüklük " + m.toFixed(1), f.properties.place, "Derinlik " + Math.round(derinlik) + " km", new Date(f.properties.time).toLocaleString("tr-TR")))
+        .addTo(depremKatman);
+    });
+    gunluk.textContent = `$ Kaynak: USGS\n$ Renkli sabit noktalar örnektir\n${veri.features.length} deprem, en büyük ${enBuyuk ? enBuyuk.toFixed(1) : "-"}\nGüncellendi: ${new Date().toLocaleTimeString("tr-TR")}`;
+  } catch (e) {
+    if (no !== istekNo) return;
+    depremKatman.clearLayers();
+    gunluk.textContent = "Deprem verisi alınamadı. İnterneti kontrol et.";
+  }
+}
+$("siddet").onchange = $("donem").onchange = depremYukle;
+$("katmanAc").onchange = e => e.target.checked ? depremKatman.addTo(harita) : depremKatman.remove();
+$("dunya").onclick = () => harita.setView([25, 20], 2);
+$("koordinat").onkeydown = e => {
+  if (e.key !== "Enter") return;
+  const yazi = e.target.value.trim();
+  const k = yazi.match(/^(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)$/);
+  if (k && Math.abs(k[1]) <= 90 && Math.abs(k[2]) <= 180) return harita.flyTo([+k[1], +k[2]], 9);
+  const b = yazi && bolgeler.find(x => x.ad.toLocaleLowerCase("tr").includes(yazi.toLocaleLowerCase("tr")));
+  if (b) return harita.flyTo([b.lat, b.lng], 14);
+  bildir("Bölge bulunamadı. Koordinatı 38.74, 41.49 biçiminde yazabilirsin.");
+};
+depremYukle();
+setInterval(depremYukle, 300000);
+
+// Ülke sınırlı koyu dünya haritası; yakınlaşınca sokak haritası
+let ulkeler = null, sokakAcik = false;
+function zemin() {
+  const sokak = sokakAcik || !ulkeler || harita.getZoom() >= 6;
+  sokak ? karolar.addTo(harita) : karolar.remove();
+  if (ulkeler) sokak ? ulkeler.remove() : ulkeler.addTo(harita);
+  harita.getZoom() <= 4 ? ornekKatman.addTo(harita) : ornekKatman.remove();
+}
+// Görünüm için örnek noktalar: gerçek toplanma bölgesi DEĞİLDİR
+const ornekKatman = L.layerGroup();
+[[40,-100,0],[35,-90,0],[41,-74,0],[-10,-52,0],[52,0,0],[48,3,0],[58,40,0],[31,108,0],[-33,150,0],[34,-112,1],[20,-102,1],[4,-74,1],[22,79,1],[33,113,1],[-2,112,1],[37,-120,2],[39,35,2],[36,139,2],[-25,-70,2],[35,70,2]].forEach(([lat, lng, t]) => {
+  const renk = ["#3ee6a8", "#ffb347", "#ff4d6d"][t];
+  L.circleMarker([lat, lng], { radius: 5, stroke: false, fillColor: renk, fillOpacity: 1, className: "parla", bubblingMouseEvents: false })
+    .bindPopup("Örnek nokta, gerçek veri değildir.").addTo(ornekKatman);
+});
+harita.createPane("ulke").style.zIndex = 250;
+harita.on("zoomend", zemin);
+harita.on("mousemove", e => $("koordKutu").textContent = `${e.latlng.lat.toFixed(2)}°, ${e.latlng.lng.toFixed(2)}°`);
+$("sokak").onclick = () => { sokakAcik = !sokakAcik; zemin(); };
+zemin();
+fetch("https://cdn.jsdelivr.net/gh/johan/world.geo.json@master/countries.geo.json")
+  .then(c => c.json())
+  .then(v => {
+    ulkeler = L.geoJSON(v, { pane: "ulke", interactive: false, style: { color: "#6fd3e8", weight: 0.7, fillColor: "#1d5c6b", fillOpacity: 0.85 } });
+    zemin();
+  })
+  .catch(() => bildir("Ülke haritası yüklenemedi, sokak haritası gösteriliyor."));
 $("yakin").onclick = async () => {
   const k = await konumAl();
   if (!k) return bildir("Konum alınamadı. Konum iznini kontrol et.");
@@ -634,16 +694,19 @@ function dosyayiSikistir(dosya) {
   });
 }
 
+function onizlemeGoster(foto) {
+  const o = $("kayipFotoOnizleme");
+  if (foto) o.src = foto; else o.removeAttribute("src");
+  o.style.display = foto ? "block" : "none";
+  $("fotoKaldir").hidden = !foto;
+}
 $("kayipFoto").onchange = async e => {
   const dosya = e.target.files[0];
-  if (!dosya) return;
-  try {
-    const foto = await dosyayiSikistir(dosya);
-    const onizleme = $("kayipFotoOnizleme");
-    onizleme.src = foto;
-    onizleme.style.display = "block";
-  } catch (err) { hata(err); }
+  if (!dosya) return onizlemeGoster();
+  try { onizlemeGoster(await dosyayiSikistir(dosya)); }
+  catch (err) { e.target.value = ""; onizlemeGoster(); hata(err); }
 };
+$("fotoKaldir").onclick = () => { $("kayipFoto").value = ""; onizlemeGoster(); };
 
 $("bolgeForm").onsubmit = async e => {
   e.preventDefault();
@@ -682,13 +745,15 @@ async function gonder(e, yol) {
     await D.push(D.ref(db, yol), veri);
     form.reset();
     if (yol === "kayiplar") {
-      $("kayipFotoOnizleme").removeAttribute("src");
-      $("kayipFotoOnizleme").style.display = "none";
+      onizlemeGoster();
     }
     form.closest("dialog").close();
     bildir("Bildirimin yetkililere gönderildi.");
   } catch (err) { form.closest("dialog").close(); hata(err); }
 }
+const secimYaz = () => $("secimSayisi").textContent = $("iForm").querySelectorAll('input[name="turler"]:checked').length + " seçildi";
+$("iForm").addEventListener("change", secimYaz);
+$("iForm").addEventListener("reset", () => setTimeout(secimYaz));
 $("iForm").onsubmit = e => gonder(e, "ihtiyaclar");
 $("kForm").onsubmit = e => gonder(e, "kayiplar");
 
