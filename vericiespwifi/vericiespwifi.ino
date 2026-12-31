@@ -12,8 +12,8 @@ const bool IVME_VAR  = true;
 const bool MIK_VAR   = true;
 const bool LORA_VAR  = false;
 
-const char* WIFI_ADI   = "DESKTOP-RS4B8VK 6564";
-const char* WIFI_SIFRE = "WIFI_PASSWORD";   // hotspot sifreni yaz
+const char* WIFI_ADI   = "Robot";
+const char* WIFI_SIFRE = "fatma.6333";   // hotspot sifreni yaz
 const char* URL = "https://deprem-6164c-default-rtdb.europe-west1.firebasedatabase.app/robot.json";
 
 WiFiUDP udp;
@@ -122,6 +122,7 @@ void gonderGorevi(void*) {
 }
 
 void setup() {
+  
   Serial.begin(115200);
 
   if (IVME_VAR) {
@@ -145,6 +146,9 @@ void setup() {
   }
 
   WiFi.mode(WIFI_AP_STA);
+    WiFi.mode(WIFI_STA);
+  int sayi = WiFi.scanNetworks();
+  for (int i = 0; i < sayi; i++) Serial.println("Ag: " + WiFi.SSID(i));
   WiFi.begin(WIFI_ADI, WIFI_SIFRE);
   while (WiFi.status() != WL_CONNECTED) { delay(500); Serial.print("."); }
   Serial.println(" Internet var");
