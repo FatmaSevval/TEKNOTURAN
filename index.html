@@ -52,6 +52,7 @@ dialog::backdrop{background:#000b}
 #sensor>div{padding:16px;border-radius:12px;background:#1546b8;border:1px solid var(--cizgi)}
 #sensor>div.alarm{background:#a81c3a;border-color:#ff4d6d;box-shadow:0 0 20px #ff4d6d66}
 .kayit{border-left:4px solid var(--mavi)}
+#bulunanSil{margin-top:10px}#bulunanSil:disabled{opacity:.45;cursor:default;box-shadow:none}
 #bildirim{position:fixed;bottom:14px;left:14px;right:14px;z-index:2000;padding:14px;border-radius:10px;background:#0b8f6e}
 @keyframes gel{from{opacity:0;transform:translateY(18px)}}
 @keyframes suz{50%{transform:translateY(-12px)}}
@@ -296,7 +297,7 @@ nav button.aktif{border-color:var(--mavi);color:var(--mavi)}
     <div class="p-kutu p-genis"><h3>Araç sensörleri</h3><p id="aracDurum">Veri bekleniyor</p><div id="aracSensor"></div></div>
     <div class="p-kutu p-genis" hidden><h3>Diğer sensörler</h3><div id="sensor">Henüz veri yok.</div></div>
     <div class="p-kutu"><h3>İhtiyaç talepleri</h3><div id="ihtiyacListe"></div></div>
-    <div class="p-kutu"><h3>Kayıp bildirimleri</h3><div id="kayipListe"></div></div>
+    <div class="p-kutu"><h3>Kayıp bildirimleri</h3><div id="kayipListe"></div><button type="button" id="bulunanSil" hidden></button></div>
   </div>
 </section>
 </main>
@@ -401,7 +402,7 @@ const HARK_API = "http://127.0.0.1:8000/api/hark/nodes";
 function denemeModu() {
   const veri = { sensorler: { titresim: "3 (örnek)", ses: "620 (örnek)", rssi: "-80 (örnek)" } }, dinle = {};
   const goruntu = p => ({ exists: () => !!veri[p], val: () => veri[p],
-    forEach: f => Object.values(veri[p] || {}).forEach(v => f({ val: () => v })) });
+    forEach: f => Object.entries(veri[p] || {}).forEach(([key, v]) => f({ key, val: () => v })) });
   const haber = p => (dinle[p] || []).forEach(f => f(goruntu(p)));
   const kullanici = async (_, eposta = "deneme") => ({ user: { uid: eposta.toLowerCase().replace(/[^a-z0-9]/g, "_") } });
   return [
@@ -409,7 +410,9 @@ function denemeModu() {
       signInWithEmailAndPassword: kullanici, createUserWithEmailAndPassword: kullanici },
     { getDatabase: () => null, ref: (_, p) => p,
       push: async (p, v) => { (veri[p] ??= {})[Date.now()] = v; haber(p); },
-      set: async (p, v) => { veri[p] = v; haber(p); },
+      set: async (p, v) => { const [kok, id, alan] = p.split("/");
+        if (alan) { veri[kok][id][alan] = v; return haber(kok); }
+        if (id && v === null) { delete veri[kok][id]; return haber(kok); } veri[p] = v; haber(p); },
       get: async p => ({ val: () => p.startsWith("yetkililer/") ? !!veri[p.replace("yetkililer", "basvurular")] : veri[p] }),
       onValue: (p, f) => { (dinle[p] ??= []).push(f); f(goruntu(p));
         return () => dinle[p] = dinle[p].filter(x => x !== f); } }
@@ -618,6 +621,7 @@ function yetkiliKapat() {
   $("ekleBilgi").classList.add("gizli");
   $("yGiris").classList.remove("gizli");
   ["ihtiyacListe", "kayipListe"].forEach(i => $(i).replaceChildren());
+  $("bulunanSil").hidden = true;
   $("sensor").textContent = "Henüz veri yok.";
 }
 
@@ -849,6 +853,24 @@ async function apiSensorCek() {
   }
 }
 
+// Bulundu olarak işaretlenen kayıtları kalıcı siler
+function bulunanDugmesi(s) {
+  const bulunan = [];
+  s.forEach(c => { const k = c.val(); if (k.kapandi) bulunan.push({ id: c.key, ad: k.adSoyad || "İsimsiz" }); });
+  const dugme = $("bulunanSil");
+  dugme.hidden = false;
+  dugme.disabled = !bulunan.length;
+  dugme.textContent = `🗑 Bulunanları sil (${bulunan.length})`;
+  dugme.onclick = async () => {
+    if (!confirm("Şu kayıtlar kalıcı olarak silinecek, geri alınamaz:\n" + bulunan.map(k => k.ad).join("\n"))) return;
+    dugme.disabled = true;
+    try {
+      for (const k of bulunan) await D.set(D.ref(db, "kayiplar/" + k.id), null);
+      bildir("Bulunan kayıtlar silindi.");
+    } catch (err) { dugme.disabled = false; hata(err); }
+  };
+}
+
 function paneliDinle() {
   // Önce yerel FastAPI (app.py) üzerinden canlı veri dene
   apiSensorCek();
@@ -870,10 +892,12 @@ function paneliDinle() {
   for (const [yol, hedef] of [["ihtiyaclar", "ihtiyacListe"], ["kayiplar", "kayipListe"]]) {
     dinleyiciler.push(D.onValue(D.ref(db, yol), s => {
       $(hedef).replaceChildren();
+      if (yol === "kayiplar") bulunanDugmesi(s);
       s.forEach(c => {
         const kutu = document.createElement("div");
         kutu.className = "kart kayit";
         const kayit = c.val();
+        if (kayit.kapandi) return; // bulunan / karşılanan kayıtlar ekranda gösterilmez
         if (yol === "kayiplar" && kayit.foto) {
           const foto = document.createElement("img");
           foto.src = kayit.foto;
@@ -882,6 +906,17 @@ function paneliDinle() {
           kutu.append(foto);
         }
         satirlar(kutu, kayit);
+        const dugme = oge("button", yol === "kayiplar" ? "✓ Bulundu" : "✓ Karşılandı");
+        dugme.type = "button";
+        dugme.onclick = async () => {
+          if (!confirm(yol === "kayiplar" ? "Bu kişi bulundu olarak işaretlensin mi?" : "Bu ihtiyaç karşılandı olarak işaretlensin mi?")) return;
+          dugme.disabled = true;
+          try {
+            await D.set(D.ref(db, yol + "/" + c.key + "/kapandi"), Date.now());
+            bildir("Kayıt kapatıldı ve listeden kaldırıldı.");
+          } catch (err) { dugme.disabled = false; hata(err); }
+        };
+        kutu.append(dugme);
         $(hedef).prepend(kutu);
       });
     }, hata));
